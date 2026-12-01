@@ -42,3 +42,23 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+            context: .
+            push: true
+            tags: ${{ steps.meta.outputs.tags }}
+  
+      - name: Verify image runs
+        run: |
+            IMAGE_TAG="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}"
+            docker pull "$IMAGE_TAG"
+            # Пример 1: если это CLI-скрипт или одноразовая команда
+            docker run --rm "$IMAGE_TAG"
+            
+            # Пример 2: если это веб-сервер (раскомментируйте при необходимости)
+            # docker run -d --name test-app -p 8080:8080 "$IMAGE_TAG"
+            # sleep 5
+            # curl -f http://localhost:8080/health || exit 1
+            # docker stop test-app
+
